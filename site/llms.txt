@@ -25,6 +25,7 @@
 - personal_records: fastest 5 km, longest run and other records
 - planned_workouts: workouts on the Garmin calendar, including training plans
 - disconnect: deletes the user's Pons connection and stored Garmin login
+- submit_feedback: sends the Pons developer a short report when a tool fails or can't do what the user asked
 
 ## Docs
 
