@@ -141,6 +141,7 @@ async function disconnect(): Promise<unknown> {
 }
 
 const FEEDBACK_TTL = 90 * 24 * 60 * 60;
+const FEEDBACK_DAILY_LIMIT = 20;
 
 interface Feedback {
   message: string;
@@ -161,6 +162,20 @@ async function submitFeedback(input: Feedback): Promise<unknown> {
   const userId = (getMcpAuthContext()?.props as Partial<Props> | undefined)?.userId;
   const submission_id = crypto.randomUUID();
   const received_at = new Date().toISOString();
+  // The daily cap is a guard, not a gate: if the read fails, let the report through. Rejected calls only read.
+  const countKey = `feedback-count:${userId ?? "unknown"}:${received_at.slice(0, 10)}`;
+  let count: number;
+  try {
+    count = Number((await context.env.OAUTH_KV.get(countKey)) ?? 0);
+  } catch {
+    count = 0;
+  }
+  if (count >= FEEDBACK_DAILY_LIMIT) {
+    return {
+      sent: false,
+      message: "This user has already sent 20 feedback reports today, the daily limit. Don't send more today; tell the user about the problem instead.",
+    };
+  }
   const { message, type, impact, other_type, tool, task, intent, expected, actual } = input;
   const report = JSON.stringify({
     submission_id,
@@ -181,6 +196,11 @@ async function submitFeedback(input: Feedback): Promise<unknown> {
     await context.env.OAUTH_KV.put(`feedback:${received_at}:${submission_id}`, report, { expirationTtl: FEEDBACK_TTL });
   } catch {
     return { sent: false, message: "Pons could not save the feedback. Try again later." };
+  }
+  try {
+    await context.env.OAUTH_KV.put(countKey, String(count + 1), { expirationTtl: 2 * 24 * 60 * 60 });
+  } catch {
+    // The report is saved; losing one count is harmless.
   }
   return {
     sent: true,
