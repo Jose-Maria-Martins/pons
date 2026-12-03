@@ -1,5 +1,5 @@
-import { exports } from "cloudflare:workers";
-import { expect, vi } from "vitest";
+import { env, exports } from "cloudflare:workers";
+import { expect, onTestFinished, vi } from "vitest";
 
 type Handler = (url: URL, init?: RequestInit) => Response | undefined;
 
@@ -24,6 +24,24 @@ export const on =
     url.href.startsWith(prefix) ? respond() : undefined;
 
 export const json = (body: unknown, status = 200) => Response.json(body, { status });
+
+/**
+ * Count LOGIN_LIMIT tries in memory, 5 per key like wrangler.jsonc, until the test ends. Miniflare's own limiter
+ * starts a new count at every clock minute, so a test that crossed one saw its count reset and failed now and then.
+ * It swaps the method rather than spying, because some helpers call vi.restoreAllMocks() partway through a test.
+ */
+export function countLoginTries(limit = 5): void {
+  const original = env.LOGIN_LIMIT.limit;
+  const counts = new Map<string, number>();
+  env.LOGIN_LIMIT.limit = async ({ key }) => {
+    const n = (counts.get(key) ?? 0) + 1;
+    counts.set(key, n);
+    return { success: n <= limit };
+  };
+  onTestFinished(() => {
+    env.LOGIN_LIMIT.limit = original;
+  });
+}
 
 export const ORIGIN = "https://pons.example.test";
 export const REDIRECT = "https://client.example/callback";
