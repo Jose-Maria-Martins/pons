@@ -10,11 +10,12 @@ In short:
 
 ## What Pons collects
 
-Usage statistics only, and nothing about your health:
+Usage statistics and problem reports, and nothing about your health:
 
 - Each time your AI app uses a Pons tool: which tool, whether it worked (or the kind of error), how long it took, a user code, and the kind of device the request came from (desktop, web, mobile or other).
 - Each time an AI app connects: the name and version of the app.
 - Each sign-in attempt: the outcome only, such as ok or wrong password.
+- When your AI app reports a problem with Pons or asks for something Pons can't do: the report it writes, the user code and the kind of device. Pons asks the app to leave out personal and health data. Reports are kept for 90 days so the problem can be fixed, and disconnecting doesn't delete them.
 
 The user code is a scrambled code made from your Garmin account id and a secret key. It is not your Garmin id, name or email. Cloudflare keeps these statistics for about three months.
 

@@ -43,6 +43,7 @@ See [SECURITY.md](../SECURITY.md) for the threat model and [PRIVACY.md](../PRIVA
 | `personal_records` | Personal records (fastest 5 km, longest run, and so on). |
 | `planned_workouts` | Workouts on the Garmin calendar, including training plans (default next 14 days, max 90). |
 | `disconnect` | Deletes your Pons connections and the stored Garmin login. Your AI only calls it when you ask. |
+| `submit_feedback` | Sends the Pons developer a short report when a tool fails or can't do what you asked. Your AI tells you when it sends one, with its ID. At most 20 a day per user. |
 
 What you get depends on your watch: a watch without running power, for example, has no power zones.
 

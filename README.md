@@ -103,6 +103,10 @@ claude mcp add --transport http pons https://pons.jose-maria-martins.workers.dev
 - **Your password goes only to Garmin.** Pons never stores it. See [what Pons collects](PRIVACY.md).
 - **Nothing to install.** It works in the AI app you already use, on your computer and your phone.
 
+## It improves itself
+
+If your AI runs into a problem with Pons, or wants something Pons can't do yet, it sends me a short note and tells you it did. Every week an AI agent reads those notes and proposes fixes, and I check each one before it ships. The more people use Pons, the better it gets. See [what the note contains](PRIVACY.md#what-pons-collects).
+
 ## Why I built it
 
 I bought my Garmin before running the Lisbon Marathon. It's on my wrist 24 hours a day, so it knows more about me than almost anything I own: every run, every night of sleep, every heartbeat.

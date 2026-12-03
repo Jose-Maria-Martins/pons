@@ -271,3 +271,71 @@ describe("/privacy", () => {
     expect((await send("/privacy", { method: "POST" })).status).toBe(404);
   });
 });
+
+describe("submit_feedback", () => {
+  const feedbackKeys = async () => (await env.OAUTH_KV.list({ prefix: "feedback:" })).keys.map((k) => k.name);
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  it("stores the report in KV without calling Garmin", async () => {
+    const { accessToken } = await connect(3600, "ops-feedback");
+    const before = new Set(await feedbackKeys());
+    const { spy } = mockFetch();
+
+    const res = await call(accessToken, "submit_feedback", { message: "Sleep data came back empty.", type: "bug", impact: "worked_around", tool: "sleep_history" });
+    const result = (await message(res)).result;
+    expect(result.isError).toBeFalsy();
+    const body = JSON.parse(result.content[0]?.text ?? "") as { sent: boolean; submission_id: string };
+    expect(body.sent).toBe(true);
+    expect(body.submission_id).toMatch(/^[0-9a-f-]{36}$/);
+
+    const added = (await feedbackKeys()).filter((k) => !before.has(k));
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatch(/^feedback:/);
+    expect(added[0]?.endsWith(`:${body.submission_id}`)).toBe(true);
+    const stored = JSON.parse((await env.OAUTH_KV.get(added[0] ?? "")) ?? "") as Record<string, unknown>;
+    expect(stored).toMatchObject({
+      submission_id: body.submission_id,
+      type: "bug",
+      impact: "worked_around",
+      tool: "sleep_history",
+      message: "Sleep data came back empty.",
+      platform: expect.any(String),
+    });
+    expect(typeof stored.user).toBe("string");
+    expect(stored).not.toHaveProperty("other_type");
+    expect(spy).not.toHaveBeenCalled();
+    expect(await env.OAUTH_KV.get(`feedback-count:${stored.user as string}:${today()}`)).toBe("1");
+  });
+
+  it("stops at 20 reports a day per user", async () => {
+    const { accessToken } = await connect(3600, "ops-feedback-limit");
+    const report = { message: "Again.", type: "bug", impact: "none" };
+
+    const first = (await message(await call(accessToken, "submit_feedback", report))).result;
+    const sent = JSON.parse(first.content[0]?.text ?? "") as { sent: boolean; submission_id: string };
+    expect(sent.sent).toBe(true);
+    const key = (await feedbackKeys()).find((k) => k.endsWith(`:${sent.submission_id}`));
+    const stored = JSON.parse((await env.OAUTH_KV.get(key ?? "")) ?? "") as { user: string };
+
+    await env.OAUTH_KV.put(`feedback-count:${stored.user}:${today()}`, "20");
+    const before = await feedbackKeys();
+
+    const res = (await message(await call(accessToken, "submit_feedback", report))).result;
+    expect(res.isError).toBeFalsy();
+    const body = JSON.parse(res.content[0]?.text ?? "") as { sent: boolean; message: string };
+    expect(body.sent).toBe(false);
+    expect(body.message).toContain("daily limit");
+    expect(await feedbackKeys()).toEqual(before);
+    expect(await env.OAUTH_KV.get(`feedback-count:${stored.user}:${today()}`)).toBe("20");
+  });
+
+  it("rejects an empty message and stores nothing", async () => {
+    const { accessToken } = await connect(3600, "ops-feedback-empty");
+    const before = await feedbackKeys();
+
+    const res = await call(accessToken, "submit_feedback", { message: "", type: "bug", impact: "none" });
+    const msg = (await message(res)) as { error?: unknown; result?: { isError?: boolean } };
+    expect(msg.error !== undefined || msg.result?.isError === true).toBe(true);
+    expect(await feedbackKeys()).toEqual(before);
+  });
+});
