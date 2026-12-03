@@ -13,7 +13,7 @@ describe("/mcp", () => {
     expect(res.headers.get("WWW-Authenticate")).toContain("resource_metadata");
   });
 
-  it("lists every tool with a title, all read-only except disconnect", async () => {
+  it("lists every tool with a title, all read-only except disconnect and submit_feedback", async () => {
     const { accessToken } = await connect();
     const res = await rpc(accessToken, "tools/list");
     expect(res.status).toBe(200);
@@ -32,11 +32,18 @@ describe("/mcp", () => {
       "planned_workouts",
       "sleep_history",
       "sleep_night_detail",
+      "submit_feedback",
       "training_status",
     ]);
-    const [disconnect, others] = [tools.filter((t) => t.name === "disconnect"), tools.filter((t) => t.name !== "disconnect")];
+    const writers = ["disconnect", "submit_feedback"];
+    const [disconnect, feedback, others] = [
+      tools.filter((t) => t.name === "disconnect"),
+      tools.filter((t) => t.name === "submit_feedback"),
+      tools.filter((t) => !writers.includes(t.name)),
+    ];
     expect(others.every((t) => t.annotations.readOnlyHint === true)).toBe(true);
     expect(disconnect.map((t) => [t.annotations.readOnlyHint, t.annotations.destructiveHint])).toEqual([[false, true]]);
+    expect(feedback.map((t) => [t.annotations.readOnlyHint, t.annotations.destructiveHint])).toEqual([[false, false]]);
     expect(tools.every((t) => typeof t.title === "string" && t.title.length > 0)).toBe(true);
   });
 

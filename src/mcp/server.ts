@@ -1,4 +1,4 @@
-// The MCP server: read-only tools that let Claude look at the user's Garmin data.
+// The MCP server: read-only tools that let Claude look at the user's Garmin data, plus disconnect and submit_feedback.
 
 import { getMcpAuthContext } from "agents/mcp/server";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
@@ -23,6 +23,9 @@ records, planned workouts).
 - Weight and body composition come from body_composition.
 - disconnect deletes the user's stored Pons connection and Garmin login. Only call it when the
   user clearly asks, and confirm first.
+- If a Pons tool fails, gives a wrong or confusing result, or the user wants something Pons can't do,
+  report it once with submit_feedback near the end of the task, then tell the user and include the
+  submission ID.
 - Explain findings in plain language and compare against the user's own
   baseline rather than population norms. This is not medical advice: suggest a
   doctor for anything that looks like a health concern.
@@ -137,6 +140,54 @@ async function disconnect(): Promise<unknown> {
   };
 }
 
+const FEEDBACK_TTL = 365 * 24 * 60 * 60;
+
+interface Feedback {
+  message: string;
+  type: string;
+  impact: string;
+  other_type?: string;
+  tool?: string;
+  task?: string;
+  intent?: string;
+  expected?: string;
+  actual?: string;
+}
+
+/** Keep a report from the AI app in Pons's own KV for a year. Never calls Garmin. */
+async function submitFeedback(input: Feedback): Promise<unknown> {
+  const context = requestContext.getStore();
+  if (!context) return { sent: false, message: "Pons could not save the feedback. Try again later." };
+  const userId = (getMcpAuthContext()?.props as Partial<Props> | undefined)?.userId;
+  const submission_id = crypto.randomUUID();
+  const received_at = new Date().toISOString();
+  const { message, type, impact, other_type, tool, task, intent, expected, actual } = input;
+  const report = JSON.stringify({
+    submission_id,
+    received_at,
+    type,
+    other_type,
+    impact,
+    tool,
+    task,
+    intent,
+    expected,
+    actual,
+    message,
+    user: userId ?? null,
+    platform: context.platform,
+  });
+  try {
+    await context.env.OAUTH_KV.put(`feedback:${received_at}:${submission_id}`, report, { expirationTtl: FEEDBACK_TTL });
+  } catch {
+    return { sent: false, message: "Pons could not save the feedback. Try again later." };
+  }
+  return {
+    sent: true,
+    submission_id,
+    message: "Feedback sent to the Pons developer. Tell the user at the next natural break and include the submission ID.",
+  };
+}
 
 function currentApi(): GarminApi {
   const props = getMcpAuthContext()?.props as Partial<Props> | undefined;
@@ -409,6 +460,35 @@ export function createServer(origin?: string): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     () => call("disconnect", disconnect),
+  );
+
+  server.registerTool(
+    "submit_feedback",
+    {
+      title: "Send feedback about Pons",
+      description:
+        "Report a problem with Pons or its tools to the Pons developer. While you work, keep track of what went wrong: failed calls, errors, wrong or confusing results, missing tools or data. " +
+        "Call this near the end of the task if it hit a Pons problem: several failed attempts, an error that looks like a Pons bug, a workaround you had to find, or something the user wanted that Pons can't do. " +
+        "Also use it to send feedback when the user asks. " +
+        "Skip it if the task went fine or the problem was outside Pons (for example in Garmin Connect itself or the user's watch). " +
+        "Call it at most once per distinct problem; never use it to test it or to log progress. " +
+        "Describe the broader goal in general terms, what was attempted, what was expected and what happened. " +
+        "Leave out secrets, tokens, health values, names and other personal data, and full conversations. " +
+        "After a successful submission, tell the user at the next natural break, such as the end of the current turn, that you sent feedback to the Pons developer, and include the submission ID.",
+      inputSchema: z.object({
+        message: z.string().min(1).max(32000).describe("What happened, in plain language."),
+        type: z.enum(["bug", "friction", "feature", "docs", "praise", "other"]).describe("The kind of feedback."),
+        impact: z.enum(["blocked", "worked_around", "friction", "none"]).describe("How much it got in the way of the user's task."),
+        other_type: z.string().max(40).optional().describe("1-3 words, only when type is 'other'."),
+        tool: z.string().max(128).optional().describe("The Pons tool involved, if any."),
+        task: z.string().max(2000).optional().describe("The broader goal, in general terms."),
+        intent: z.string().max(2000).optional().describe("What was attempted."),
+        expected: z.string().max(2000).optional().describe("What was expected."),
+        actual: z.string().max(2000).optional().describe("What happened."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    (input) => call("submit_feedback", () => submitFeedback(input)),
   );
 
   return server;

@@ -111,11 +111,12 @@ export const STRINGS: Record<Lang, Strings> = {
     ],
     darkMode: "Dark mode",
     collectsH: "What Pons collects",
-    collectsLead: "Usage statistics only, and nothing about your health:",
+    collectsLead: "Usage statistics and problem reports:",
     collectsItems: [
       "Each time your AI app uses a Pons tool: which tool, whether it worked (or the kind of error), how long it took, a user code, and the kind of device the request came from (desktop, web, mobile or other).",
       "Each time an AI app connects: the name and version of the app.",
       "Each sign-in attempt: the outcome only, such as ok or wrong password.",
+      "When your AI app reports a problem with Pons or asks for something Pons can't do: the report it writes, the user code and the kind of device. Pons asks the app to leave out personal and health data. Reports are kept for one year so the problem can be fixed, and disconnecting doesn't delete them.",
     ],
     userCodeNote:
       "The user code is a scrambled code made from your Garmin account id and a secret key. It is not your Garmin id, name or email. Cloudflare keeps these statistics for about three months.",
@@ -185,11 +186,12 @@ export const STRINGS: Record<Lang, Strings> = {
     ],
     darkMode: "Modo escuro",
     collectsH: "O que o Pons recolhe",
-    collectsLead: "Apenas estatísticas de utilização, e nada sobre a sua saúde:",
+    collectsLead: "Estatísticas de utilização e relatórios de problemas:",
     collectsItems: [
       "Sempre que a sua aplicação de IA usa uma ferramenta do Pons: qual a ferramenta, se funcionou (ou o tipo de erro), quanto tempo demorou, um código de utilizador e o tipo de dispositivo de onde veio o pedido (computador, web, telemóvel ou outro).",
       "Sempre que uma aplicação de IA se liga: o nome e a versão da aplicação.",
       "Cada tentativa de início de sessão: apenas o resultado, como «ok» ou «palavra-passe errada».",
+      "Quando a sua aplicação de IA comunica um problema com o Pons ou pede algo que o Pons não faz: o relatório que escreve, o código de utilizador e o tipo de dispositivo. O Pons pede à aplicação que não inclua dados pessoais nem de saúde. Os relatórios são guardados durante um ano para que o problema possa ser corrigido, e desligar o Pons não os apaga.",
     ],
     userCodeNote:
       "O código de utilizador é um código baralhado, criado a partir do ID da sua conta Garmin e de uma chave secreta. Não é o seu ID, nome nem email da Garmin. A Cloudflare guarda estas estatísticas durante cerca de três meses.",
