@@ -111,7 +111,7 @@ export const STRINGS: Record<Lang, Strings> = {
     ],
     darkMode: "Dark mode",
     collectsH: "What Pons collects",
-    collectsLead: "Usage statistics and problem reports:",
+    collectsLead: "Usage statistics and problem reports, and nothing about your health:",
     collectsItems: [
       "Each time your AI app uses a Pons tool: which tool, whether it worked (or the kind of error), how long it took, a user code, and the kind of device the request came from (desktop, web, mobile or other).",
       "Each time an AI app connects: the name and version of the app.",
@@ -186,7 +186,7 @@ export const STRINGS: Record<Lang, Strings> = {
     ],
     darkMode: "Modo escuro",
     collectsH: "O que o Pons recolhe",
-    collectsLead: "Estatísticas de utilização e relatórios de problemas:",
+    collectsLead: "Estatísticas de utilização e relatórios de problemas, e nada sobre a sua saúde:",
     collectsItems: [
       "Sempre que a sua aplicação de IA usa uma ferramenta do Pons: qual a ferramenta, se funcionou (ou o tipo de erro), quanto tempo demorou, um código de utilizador e o tipo de dispositivo de onde veio o pedido (computador, web, telemóvel ou outro).",
       "Sempre que uma aplicação de IA se liga: o nome e a versão da aplicação.",

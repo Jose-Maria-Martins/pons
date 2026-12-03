@@ -10,7 +10,7 @@ In short:
 
 ## What Pons collects
 
-Usage statistics and problem reports:
+Usage statistics and problem reports, and nothing about your health:
 
 - Each time your AI app uses a Pons tool: which tool, whether it worked (or the kind of error), how long it took, a user code, and the kind of device the request came from (desktop, web, mobile or other).
 - Each time an AI app connects: the name and version of the app.

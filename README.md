@@ -100,9 +100,12 @@ claude mcp add --transport http pons https://pons.jose-maria-martins.workers.dev
 ## Safe by design
 
 - **Read-only.** Pons can look at your Garmin data. It can't change anything in your account.
-- **Your AI can report problems.** If a Pons tool fails or can't do what you asked, your AI can send me a short note so I can fix it. It tells you when it does. See [what it sends](PRIVACY.md#what-pons-collects).
 - **Your password goes only to Garmin.** Pons never stores it. See [what Pons collects](PRIVACY.md).
 - **Nothing to install.** It works in the AI app you already use, on your computer and your phone.
+
+## It improves itself
+
+If your AI runs into a problem with Pons, or wants something Pons can't do yet, it sends me a short note and tells you it did. Every week an AI agent reads those notes and proposes fixes, and I check each one before it ships. The more people use Pons, the better it gets. See [what the note contains](PRIVACY.md#what-pons-collects).
 
 ## Why I built it
 
