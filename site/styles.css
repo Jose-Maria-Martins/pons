@@ -217,6 +217,42 @@ caption { text-align: left; font-weight: 600; padding: 0 10px 8px; }
 .prompts q { font-size: 17px; quotes: "\201C" "\201D"; }
 .prompts .btn { flex: none; }
 
+/* The feedback loop: four steps in one frame, each with the thing it leaves behind, and a line back to the start */
+.relay { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+.relay > li { display: flex; flex-direction: column; padding: 24px; }
+.relay > li + li { border-left: 1px solid var(--line); }
+.relay .n { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line-strong); border-radius: 999px; font: 13px/1 "Geist Mono", ui-monospace, Consolas, monospace; color: var(--muted); }
+.relay h3 { margin: 16px 0 0; font-size: 20px; line-height: 1.2; letter-spacing: -0.03em; font-weight: 600; }
+.relay > li > p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.relay .art { display: grid; align-content: start; gap: 12px; margin-top: auto; padding-top: 40px; min-height: 176px; }
+.relay .art > * { justify-self: start; }
+.relay .art > .week, .relay .art > .fixes { justify-self: stretch; }
+.relay .art > .tool { align-self: auto; }
+.relay .said { font-size: 14px; }
+.sid { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.sid span { width: 100%; }
+.sid i { width: calc(var(--w) * 5px); height: 10px; border-radius: 2px; background: var(--chip); }
+.form { display: grid; gap: 12px; margin: 0; }
+.form dt { font-size: 13px; color: var(--muted); }
+.form dd { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 0; }
+.form dd span { padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 13px; color: var(--ink); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font: 13px/1.6 "Geist Mono", ui-monospace, Consolas, monospace; text-align: center; color: var(--muted); }
+.week > * { padding-block: 4px; border-radius: 4px; }
+.week b { background: var(--soft); color: var(--accent); font-weight: 500; }
+.fixes { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fixes li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); }
+.fixes i { flex: 1; height: 8px; border-radius: 2px; background: var(--chip); }
+.fixes span { display: inline-flex; align-items: center; gap: 2px; }
+.fixes svg { width: 12px; height: 12px; color: var(--accent); }
+.shipped { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 500; }
+.shipped svg { width: 14px; height: 14px; }
+.live { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.live img { width: 20px; height: 20px; border-radius: 5px; }
+.back svg { display: block; width: 100%; height: 56px; overflow: visible; }
+.back path { fill: none; stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.back .tip { stroke: var(--muted); }
+.again { margin: 8px 0 0; font-size: 24px; font-weight: 450; letter-spacing: -0.03em; text-align: center; }
+
 /* Safety */
 .safe { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; }
 .safe dl { margin: 0; display: grid; gap: 22px; }
@@ -303,5 +339,10 @@ footer a.l { color: var(--muted); text-decoration: none; } footer a.l:hover { co
   .prompts li:nth-child(2) { border-top: 0; }
   .plan, .safe, .faq, .story, .last { grid-template-columns: 1fr; gap: 28px; }
   .last .cta { justify-content: flex-start; }
+  .relay { grid-template-columns: minmax(0, 1fr); }
+  .relay > li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .relay .art { min-height: 0; padding-top: 16px; }
+  .back { display: none; }
+  .again { margin-top: 24px; text-align: left; }
 }
 @media (max-width: 520px) { .sports { grid-template-columns: 1fr; } }
