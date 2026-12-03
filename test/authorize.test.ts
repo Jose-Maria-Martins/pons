@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { json, mockFetch, on, openLoginPage, post, REDIRECT, send } from "./helpers.js";
+import { countLoginTries, json, mockFetch, on, openLoginPage, post, REDIRECT, send } from "./helpers.js";
 
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
@@ -131,6 +131,7 @@ describe("POST /authorize", () => {
   });
 
   it("limits repeated tries from one address before contacting Garmin", async () => {
+    countLoginTries();
     const { calls } = mockFetch(
       on(SITEVERIFY, () => json({ success: true })),
       on("https://sso.garmin.com/", () => json({ responseStatus: { type: "INVALID_USERNAME_PASSWORD" } })),
@@ -151,6 +152,7 @@ describe("POST /authorize", () => {
   });
 
   it("limits repeated tries for one email across addresses", async () => {
+    countLoginTries();
     const { calls } = mockFetch(
       on(SITEVERIFY, () => json({ success: true })),
       on("https://sso.garmin.com/", () => json({ responseStatus: { type: "INVALID_USERNAME_PASSWORD" } })),

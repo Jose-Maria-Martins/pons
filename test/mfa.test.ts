@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadMfaState, mfaFingerprint, newMfaExpiry, newMfaHandle, saveMfaState, type MfaState } from "../src/login/mfa.js";
-import { json, mockFetch, on, openLoginPage, post, REDIRECT } from "./helpers.js";
+import { countLoginTries, json, mockFetch, on, openLoginPage, post, REDIRECT } from "./helpers.js";
 
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SSO = "https://sso.garmin.com/mobile/api/login";
@@ -301,6 +301,7 @@ describe("submitting the 2FA code", () => {
   });
 
   it("limits code tries from one address before contacting Garmin", async () => {
+    countLoginTries();
     const ip = visitor().ip;
     // Five tries per address per minute: two sign-ins (2) and then codes (4), the last one is stopped.
     const first = await reachCodePage({ email: visitor().email, ip });
