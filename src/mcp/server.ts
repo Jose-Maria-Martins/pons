@@ -140,7 +140,7 @@ async function disconnect(): Promise<unknown> {
   };
 }
 
-const FEEDBACK_TTL = 365 * 24 * 60 * 60;
+const FEEDBACK_TTL = 90 * 24 * 60 * 60;
 
 interface Feedback {
   message: string;
@@ -154,7 +154,7 @@ interface Feedback {
   actual?: string;
 }
 
-/** Keep a report from the AI app in Pons's own KV for a year. Never calls Garmin. */
+/** Keep a report from the AI app in Pons's own KV for 90 days. Never calls Garmin. */
 async function submitFeedback(input: Feedback): Promise<unknown> {
   const context = requestContext.getStore();
   if (!context) return { sent: false, message: "Pons could not save the feedback. Try again later." };

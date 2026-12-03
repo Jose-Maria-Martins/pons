@@ -29,7 +29,7 @@ npm run dev        # wrangler dev, needs .dev.vars (copy .dev.vars.example)
 ## Rules
 
 - **Never commit personal data.** No real Garmin responses, tokens, emails or `.dev.vars`. Fixtures are invented.
-- **Tools are read-only toward Garmin.** Every Garmin tool sets `readOnlyHint: true`. The only exceptions are `disconnect` (`destructiveHint: true`), which revokes the user's own Pons grants, and `submit_feedback`, which writes a report to Pons's own KV (`feedback:` keys, one-year TTL); neither touches Garmin. Anything that writes to a Garmin account needs an explicit discussion first.
+- **Tools are read-only toward Garmin.** Every Garmin tool sets `readOnlyHint: true`. The only exceptions are `disconnect` (`destructiveHint: true`), which revokes the user's own Pons grants, and `submit_feedback`, which writes a report to Pons's own KV (`feedback:` keys, 90-day TTL); neither touches Garmin. Anything that writes to a Garmin account needs an explicit discussion first.
 - **Analytics hold names and timings only.** `src/analytics.ts` is the one place that writes events: no health values, emails, display names or tokens. Keep `PRIVACY.md`, the `/privacy` page and `scripts/stats.sql` in step with it. Feedback reports must stay in step with `PRIVACY.md` and the `/privacy` page too.
 - **Errors Claude should see are `isError` results with plain text.** Register tool bodies through `call(name, body)` in `server.ts` (rate limit, `runTool()`, analytics); extend `describeError()` rather than catching inside tools.
 - **Keep responses small.** Pass Garmin responses through `slim()` or shape them in `shape.ts`. Prefer range endpoints over looping per day.
