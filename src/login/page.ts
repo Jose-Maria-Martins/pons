@@ -29,13 +29,26 @@ button:disabled{opacity:.6;cursor:default}
 `;
 
 // Shows the spinner while Garmin signs in. Runs under the page's CSP nonce.
+// A click before Turnstile has a token would fail the human check, so the form waits for the token
+// (Turnstile calls ponsHuman) and then sends itself.
 const SUBMIT_SCRIPT = `
 const form = document.querySelector("form");
-const reset = () => { form.querySelector("button").disabled = false; document.getElementById("working").hidden = true; };
-form.addEventListener("submit", () => {
-  form.querySelector("button").disabled = true;
-  document.getElementById("working").hidden = false;
+const button = form.querySelector("button");
+const working = document.getElementById("working");
+const note = working.querySelector("p");
+const sending = note.innerHTML;
+let waiting = false;
+const reset = () => { button.disabled = false; working.hidden = true; note.innerHTML = sending; waiting = false; };
+form.addEventListener("submit", (event) => {
+  button.disabled = true;
+  working.hidden = false;
+  if (form.querySelector('[name="cf-turnstile-response"]')?.value) { note.innerHTML = sending; return; }
+  event.preventDefault();
+  note.textContent = note.dataset.checking;
+  waiting = true;
 });
+window.ponsHuman = () => { if (waiting) { waiting = false; form.requestSubmit(); } };
+window.ponsCheckFailed = reset;
 addEventListener("pageshow", reset);
 `;
 
@@ -113,10 +126,10 @@ export function loginPage(o: LoginPageOptions): Response {
 <input type="hidden" name="handle" value="${esc(o.handle)}">
 <label>${s.email}<input name="email" type="email" autocomplete="username" required autofocus></label>
 <label>${s.password}<input name="password" type="password" autocomplete="current-password" required></label>
-<div class="cf-turnstile" data-sitekey="${esc(o.siteKey)}"></div>
+<div class="cf-turnstile" data-sitekey="${esc(o.siteKey)}" data-callback="ponsHuman" data-error-callback="ponsCheckFailed"></div>
 <button type="submit">${s.signIn}</button>
 <div id="working" hidden><div class="spin" role="status" aria-label="${s.signingInLabel}"></div>
-<p>${s.signingIn}</p></div>
+<p data-checking="${s.checkingPerson}">${s.signingIn}</p></div>
 </form>
 <p class="muted"><a href="/privacy" target="_blank" rel="noopener">${s.privacyLink}</a></p>`;
   const scripts = `<script nonce="${o.nonce}" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -145,10 +158,10 @@ export function mfaPage(o: MfaPageOptions): Response {
 <input type="hidden" name="step" value="mfa">
 <input type="hidden" name="tab" value="${esc(o.fingerprint)}">
 <label>${s.code}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" required autofocus></label>
-<div class="cf-turnstile" data-sitekey="${esc(o.siteKey)}"></div>
+<div class="cf-turnstile" data-sitekey="${esc(o.siteKey)}" data-callback="ponsHuman" data-error-callback="ponsCheckFailed"></div>
 <button type="submit">${s.verify}</button>
 <div id="working" hidden><div class="spin" role="status" aria-label="${s.verifyingLabel}"></div>
-<p>${s.verifying}</p></div>
+<p data-checking="${s.checkingPerson}">${s.verifying}</p></div>
 </form>`;
   const scripts = `<script nonce="${o.nonce}" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script nonce="${o.nonce}">${SUBMIT_SCRIPT}</script>`;
