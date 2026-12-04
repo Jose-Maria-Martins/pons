@@ -17,6 +17,8 @@ export interface Strings {
   signingInLabel: string;
   /** HTML (holds an entity). */
   signingIn: string;
+  /** Shown while Turnstile is still checking after a click on Sign in or Verify. */
+  checkingPerson: string;
   privacyLink: string;
   mfaIntro: string;
   mfaNote: string;
@@ -80,6 +82,7 @@ export const STRINGS: Record<Lang, Strings> = {
     signIn: "Sign in",
     signingInLabel: "Signing in",
     signingIn: "Signing in to Garmin&hellip; this can take up to a minute.",
+    checkingPerson: "Checking you're a person…",
     privacyLink: "What Pons collects and stores",
     mfaIntro: "Garmin sent you a verification code (two-step verification). Enter it here to finish connecting.",
     mfaNote: "The code goes straight to Garmin. Pons never saves it.",
@@ -154,6 +157,7 @@ export const STRINGS: Record<Lang, Strings> = {
     signIn: "Iniciar sessão",
     signingInLabel: "A iniciar sessão",
     signingIn: "A iniciar sessão na Garmin&hellip; pode demorar até um minuto.",
+    checkingPerson: "A confirmar que é uma pessoa…",
     privacyLink: "O que o Pons recolhe e guarda",
     mfaIntro: "A Garmin enviou-lhe um código de verificação (verificação em dois passos). Introduza-o aqui para concluir a ligação.",
     mfaNote: "O código vai diretamente para a Garmin. O Pons nunca o guarda.",
