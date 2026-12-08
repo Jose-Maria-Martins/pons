@@ -39,6 +39,8 @@ describe("daily_trends", () => {
       stress: { avgLevel: 30, maxLevel: -1 },
       bodyBattery: { minValue: 20, maxValue: 90, chargedValue: 60, drainedValue: 55 },
       intensityMinutes: { moderate: 25, vigorous: null },
+      pulseOx: { avgValue: 96 },
+      respiration: { avgValue: 14 },
     };
     mockFetch(on(`${API}/usersummary-service/v2/dailysummaries`, () => json({ data: [day] })));
 
@@ -59,6 +61,8 @@ describe("daily_trends", () => {
         body_battery_charged: 60,
         body_battery_drained: 55,
         intensity_min_moderate: 25,
+        spo2_avg: 96,
+        respiration_avg: 14,
       },
     ]);
   });

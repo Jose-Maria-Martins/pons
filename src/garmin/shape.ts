@@ -262,6 +262,8 @@ const NESTED_DAY_FIELDS: Record<string, string> = {
   bodyBatteryDrainedValue: "bodyBattery.drainedValue",
   moderateIntensityMinutes: "intensityMinutes.moderate",
   vigorousIntensityMinutes: "intensityMinutes.vigorous",
+  averageSpo2: "pulseOx.avgValue",
+  avgWakingRespirationValue: "respiration.avgValue",
 };
 
 /** A grouped day with its metrics copied to the top level. A flat day comes back unchanged. */
