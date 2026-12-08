@@ -30,6 +30,39 @@ describe("daily_trends", () => {
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
+  it("reads the grouped metrics Garmin sends for a range", async () => {
+    const day = {
+      calendarDate: "2030-01-01",
+      movement: { steps: { value: 5000, distanceInMeters: 4000 }, floorsAscended: { value: 3 } },
+      calories: { burnedTotal: 2100, burnedActive: 400 },
+      heartRate: { restingValue: 50, minValue: 45, maxValue: 150 },
+      stress: { avgLevel: 30, maxLevel: -1 },
+      bodyBattery: { minValue: 20, maxValue: 90, chargedValue: 60, drainedValue: 55 },
+      intensityMinutes: { moderate: 25, vigorous: null },
+    };
+    mockFetch(on(`${API}/usersummary-service/v2/dailysummaries`, () => json({ data: [day] })));
+
+    expect(await api().dailyTrends("2030-01-01", "2030-01-01")).toEqual([
+      {
+        date: "2030-01-01",
+        steps: 5000,
+        distance_km: 4,
+        floors: 3,
+        calories_total: 2100,
+        calories_active: 400,
+        resting_hr: 50,
+        min_hr: 45,
+        max_hr: 150,
+        stress_avg: 30,
+        body_battery_high: 90,
+        body_battery_low: 20,
+        body_battery_charged: 60,
+        body_battery_drained: 55,
+        intensity_min_moderate: 25,
+      },
+    ]);
+  });
+
   it("accepts a plain list as well as { data }", async () => {
     mockFetch(on(`${API}/usersummary-service/v2/dailysummaries`, () => json([{ calendarDate: "2030-01-01", totalSteps: 7 }])));
     expect(await api().dailyTrends("2030-01-01", "2030-01-01")).toEqual([{ date: "2030-01-01", steps: 7 }]);
