@@ -244,10 +244,43 @@ export function hrvRows(data: unknown): Json[] {
   return summaries.filter(isRecord).map((r) => ({ ...(slim(r) as Json), date: r.calendarDate ?? null }));
 }
 
+// The range endpoint groups its metrics. Where each one sits, under the one-day endpoint's name.
+const NESTED_DAY_FIELDS: Record<string, string> = {
+  totalSteps: "movement.steps.value",
+  totalDistanceMeters: "movement.steps.distanceInMeters",
+  floorsAscended: "movement.floorsAscended.value",
+  totalKilocalories: "calories.burnedTotal",
+  activeKilocalories: "calories.burnedActive",
+  restingHeartRate: "heartRate.restingValue",
+  minHeartRate: "heartRate.minValue",
+  maxHeartRate: "heartRate.maxValue",
+  averageStressLevel: "stress.avgLevel",
+  maxStressLevel: "stress.maxLevel",
+  bodyBatteryHighestValue: "bodyBattery.maxValue",
+  bodyBatteryLowestValue: "bodyBattery.minValue",
+  bodyBatteryChargedValue: "bodyBattery.chargedValue",
+  bodyBatteryDrainedValue: "bodyBattery.drainedValue",
+  moderateIntensityMinutes: "intensityMinutes.moderate",
+  vigorousIntensityMinutes: "intensityMinutes.vigorous",
+  averageSpo2: "pulseOx.avgValue",
+  avgWakingRespirationValue: "respiration.avgValue",
+};
+
+/** A grouped day with its metrics copied to the top level. A flat day comes back unchanged. */
+function flattenDay(day: unknown): unknown {
+  if (!isRecord(day)) return day;
+  const out: Json = { ...day };
+  for (const [name, path] of Object.entries(NESTED_DAY_FIELDS)) {
+    const value = path.split(".").reduce<unknown>((o, k) => first(o, k), day);
+    if (value !== undefined) out[name] = value;
+  }
+  return out;
+}
+
 /** The rows of a daily summaries response: `{ data: [...] }` or a plain list. */
 export function dailyRows(data: unknown): Json[] {
   const days = isRecord(data) ? data.data : data;
-  return (Array.isArray(days) ? days : []).map(dayRow).filter((r) => r.date);
+  return (Array.isArray(days) ? days : []).map((d) => dayRow(flattenDay(d))).filter((r) => r.date);
 }
 
 // -- Day timeline --------------------------------------------------------------
