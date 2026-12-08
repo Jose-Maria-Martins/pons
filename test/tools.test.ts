@@ -27,7 +27,22 @@ describe("daily_trends", () => {
       { date: "2030-01-01", steps: 5000, distance_km: 4 },
       { date: "2030-01-29", steps: 5000, distance_km: 4 },
     ]);
-    expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy).toHaveBeenCalledTimes(4);
+  });
+
+  it("adds sleep time from the sleep stats, by date", async () => {
+    mockFetch((url) => {
+      if (url.pathname === "/usersummary-service/v2/dailysummaries") {
+        return json({ data: [{ calendarDate: "2030-01-01" }, { calendarDate: "2030-01-02" }] });
+      }
+      if (url.pathname !== "/sleep-service/stats/sleep/daily/2030-01-01/2030-01-02") return undefined;
+      return json({ individualStats: [{ calendarDate: "2030-01-02", values: { totalSleepTimeInSeconds: 27000 } }] });
+    });
+
+    expect(await api().dailyTrends("2030-01-01", "2030-01-02")).toEqual([
+      { date: "2030-01-01" },
+      { date: "2030-01-02", sleep_seconds: 27000 },
+    ]);
   });
 
   it("reads the grouped metrics Garmin sends for a range", async () => {
@@ -624,9 +639,9 @@ describe("the tools over MCP", () => {
     const { spy } = mockFetch(on(`${API}/usersummary-service/v2/dailysummaries`, () => json({ data: [{ calendarDate: "2030-03-14", totalSteps: 10 }] })));
     const res = await rpc(session.accessToken, "tools/call", { name: "daily_trends", arguments: {} });
     const result = (await message(res)).result;
-    // 30 days need two 28-day calls; the fake answers both alike.
+    // 30 days need two 28-day chunks (summaries and sleep each); the fake answers both alike.
     expect(JSON.parse(result.content[0]!.text)).toEqual([{ date: "2030-03-14", steps: 10 }, { date: "2030-03-14", steps: 10 }]);
-    expect(spy.mock.calls.length).toBe(2);
+    expect(spy.mock.calls.length).toBe(4);
   });
 
   it("refuses ranges that are too long without calling Garmin", async () => {

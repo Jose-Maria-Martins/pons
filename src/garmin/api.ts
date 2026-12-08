@@ -232,10 +232,21 @@ export class GarminApi {
   }
 
   async dailyTrends(start: string, end: string): Promise<Json[]> {
-    // One call covers up to 28 days.
+    // One call covers up to 28 days. Sleep time is not in the summaries, so each chunk also reads the sleep stats.
     const rows: Json[] = [];
     for (const [s, e] of chunks(start, end, 28)) {
-      rows.push(...dailyRows(await this.get("/usersummary-service/v2/dailysummaries", { startDate: s, endDate: e })));
+      const [summaries, sleep] = await Promise.all([
+        this.get("/usersummary-service/v2/dailysummaries", { startDate: s, endDate: e }),
+        this.tryGet(`/sleep-service/stats/sleep/daily/${s}/${e}`),
+      ]);
+      const stats = (sleep as Json | null)?.individualStats;
+      const slept = new Map<unknown, unknown>(
+        (Array.isArray(stats) ? stats : []).map((r) => [first(r, "calendarDate"), first((r as Json).values, "totalSleepTimeInSeconds")]),
+      );
+      for (const row of dailyRows(summaries)) {
+        const seconds = slept.get(row.date);
+        rows.push(seconds === undefined ? row : { ...row, sleep_seconds: seconds });
+      }
     }
     return rows;
   }
