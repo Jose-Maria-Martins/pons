@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dataPoint, initializeInfo, platformOf } from "../src/analytics.js";
+import { clientInfo, dataPoint, platformOf } from "../src/analytics.js";
 import { hmacHex } from "../src/crypto.js";
 import { tokenExchangeCallback } from "../src/index.js";
 import { privacyPage } from "../src/login/page.js";
@@ -151,10 +151,10 @@ describe("analytics", () => {
     const points = write.mock.calls.map(([p]) => p!);
 
     const init = points.find((p) => p.blobs?.[0] === "initialize");
-    expect(init?.blobs).toEqual(["initialize", "test-client", "9.9", "other"]);
+    expect(init?.blobs).toEqual(["initialize", "test-client", "9.9", ""]);
     const tool = points.find((p) => p.blobs?.[0] === "tool");
-    expect(tool?.blobs?.slice(0, 2)).toEqual(["tool", "daily_overview"]);
-    expect(tool?.blobs).toHaveLength(4);
+    // Before MCP 2026-07-28 a tool call doesn't name the app.
+    expect(tool?.blobs).toEqual(["tool", "daily_overview", "ok", ""]);
     expect(tool?.doubles).toHaveLength(1);
 
     // The user code is a 64-character hash, the same in the index, and not the Garmin id.
@@ -164,6 +164,46 @@ describe("analytics", () => {
 
     const everything = JSON.stringify(points);
     for (const text of FORBIDDEN) expect(everything, text).not.toContain(text);
+  });
+
+  it("reads the app's name from _meta on MCP 2026-07-28 requests", async () => {
+    const { accessToken } = await connect(3600, "ops-analytics-meta");
+    const write = vi.spyOn(env.PONS_EVENTS, "writeDataPoint");
+    const _meta = { "io.modelcontextprotocol/clientInfo": { name: "new-client", version: "2.0" } };
+
+    await rpc(accessToken, "server/discover", { _meta });
+    mockFetch(on("https://connectapi.garmin.com/", () => json({ totalSteps: 1 })));
+    await message(await rpc(accessToken, "tools/call", { name: "daily_overview", arguments: {}, _meta }));
+    const points = write.mock.calls.map(([p]) => p!);
+
+    expect(points.find((p) => p.blobs?.[0] === "initialize")?.blobs).toEqual(["initialize", "new-client", "2.0", ""]);
+    expect(points.find((p) => p.blobs?.[0] === "tool")?.blobs).toEqual(["tool", "daily_overview", "ok", "new-client"]);
+  });
+
+  it("falls back to Claude's X-Anthropic-Client header for the app's name", async () => {
+    const { accessToken } = await connect(3600, "ops-analytics-header");
+    const write = vi.spyOn(env.PONS_EVENTS, "writeDataPoint");
+    mockFetch(on("https://connectapi.garmin.com/", () => json({ totalSteps: 1 })));
+    const res = await send("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", Authorization: `Bearer ${accessToken}`, "X-Anthropic-Client": "ClaudeCode" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "daily_overview", arguments: {} } }),
+    });
+    await message(res);
+
+    const tool = write.mock.calls.map(([p]) => p!).find((p) => p.blobs?.[0] === "tool");
+    expect(tool?.blobs).toEqual(["tool", "daily_overview", "ok", "ClaudeCode"]);
+  });
+
+  it("records a failed tool call with the kind of error", async () => {
+    const { accessToken } = await connect(3600, "ops-analytics-fail");
+    const write = vi.spyOn(env.PONS_EVENTS, "writeDataPoint");
+    mockFetch(on("https://connectapi.garmin.com/", () => json({}, 429)));
+    const result = (await message(await call(accessToken, "daily_overview", {}))).result as { isError?: boolean };
+
+    expect(result.isError).toBe(true);
+    const tool = write.mock.calls.map(([p]) => p!).find((p) => p.blobs?.[0] === "tool");
+    expect(tool?.blobs?.slice(0, 3)).toEqual(["tool", "daily_overview", "rate_limit"]);
   });
 
   it("skips the initialize event when the body has no Content-Length", async () => {
@@ -208,9 +248,9 @@ describe("analytics", () => {
   });
 
   it("builds a data point from an event without extra fields", () => {
-    expect(dataPoint({ type: "tool", name: "x".repeat(300), detail: "ok", ms: 12, platform: "web", userId: "u" })).toEqual({
+    expect(dataPoint({ type: "tool", name: "x".repeat(300), detail: "ok", ms: 12, app: "claude-ai", userId: "u" })).toEqual({
       indexes: ["u"],
-      blobs: ["tool", "x".repeat(100), "ok", "web"],
+      blobs: ["tool", "x".repeat(100), "ok", "claude-ai"],
       doubles: [12],
     });
   });
@@ -223,11 +263,14 @@ describe("analytics", () => {
     expect(platformOf(null)).toBe("other");
   });
 
-  it("reads the client name from an initialize message only", () => {
-    expect(initializeInfo({ jsonrpc: "2.0", method: "initialize", params: { clientInfo: { name: "c", version: "1" } } })).toEqual({ name: "c", version: "1" });
-    expect(initializeInfo([{ method: "tools/list" }, { method: "initialize", params: {} }])).toEqual({ name: "unknown", version: "" });
-    expect(initializeInfo({ method: "tools/call", params: { clientInfo: { name: "c" } } })).toBeUndefined();
-    expect(initializeInfo("nonsense")).toBeUndefined();
+  it("reads the client name from initialize, or from _meta on any request", () => {
+    const meta = { "io.modelcontextprotocol/clientInfo": { name: "m", version: "2" } };
+    expect(clientInfo({ jsonrpc: "2.0", method: "initialize", params: { clientInfo: { name: "c", version: "1" } } })).toEqual({ name: "c", version: "1", connecting: true });
+    expect(clientInfo([{ method: "tools/list" }, { method: "initialize", params: {} }])).toEqual({ name: "unknown", version: "", connecting: true });
+    expect(clientInfo({ method: "server/discover", params: { _meta: meta } })).toEqual({ name: "m", version: "2", connecting: true });
+    expect(clientInfo({ method: "tools/call", params: { _meta: meta } })).toEqual({ name: "m", version: "2", connecting: false });
+    expect(clientInfo({ method: "tools/call", params: { clientInfo: { name: "c" } } })).toBeUndefined();
+    expect(clientInfo("nonsense")).toBeUndefined();
   });
 });
 
@@ -299,7 +342,7 @@ describe("submit_feedback", () => {
       impact: "worked_around",
       tool: "sleep_history",
       message: "Sleep data came back empty.",
-      platform: expect.any(String),
+      app: expect.any(String),
     });
     expect(typeof stored.user).toBe("string");
     expect(stored).not.toHaveProperty("other_type");

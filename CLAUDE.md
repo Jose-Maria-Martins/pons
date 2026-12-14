@@ -9,7 +9,7 @@ A remote MCP server on Cloudflare Workers (TypeScript) that lets Claude read a u
 - `src/login/page.ts`: sign-in and `/privacy` page HTML and security headers
 - `src/login/garmin.ts`: Garmin mobile SSO login, 2FA code, DI token exchange, profile, DI token refresh
 - `src/login/mfa.ts`: encrypted 2FA state in KV (AES-GCM, HKDF from handle + `HASH_KEY`) and its `__Host-` cookie
-- `src/analytics.ts`: Analytics Engine events (`PONS_EVENTS`), platform from User-Agent, per-request context (`AsyncLocalStorage`)
+- `src/analytics.ts`: Analytics Engine events (`PONS_EVENTS`), the calling app's name, per-request context (`AsyncLocalStorage`)
 - `src/crypto.ts`: `hmacHex`
 - `src/mcp/server.ts`: MCP server (`McpServer` from `@modelcontextprotocol/server`), instructions, tools (every tool has a `title` and `READ_ONLY` annotations)
 - `src/garmin/api.ts`: Garmin data calls (`connectapi.garmin.com`, Bearer token)
