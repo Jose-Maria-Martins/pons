@@ -95,7 +95,7 @@ CI only runs typecheck, lint and tests. Deploys happen with `npm run deploy`, or
 
 ### Usage statistics
 
-`PONS_EVENTS` writes to the Analytics Engine dataset `pons_events` (created on first deploy). [`scripts/stats.sql`](../scripts/stats.sql) holds queries for users, calls per tool, calls per platform and per client app, and sign-in outcomes. The SQL API takes one query at a time, with an API token that has the Account Analytics Read permission:
+`PONS_EVENTS` writes to the Analytics Engine dataset `pons_events` (created on first deploy). [`scripts/stats.sql`](../scripts/stats.sql) holds queries for users, calls per tool, calls per app, connections per app, and sign-in outcomes and devices. The SQL API takes one query at a time, with an API token that has the Account Analytics Read permission:
 
 ```bash
 curl "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/analytics_engine/sql" \
@@ -120,7 +120,7 @@ curl "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/analytics_engine
 | `src/login/page.ts` | The sign-in and privacy pages and their security headers |
 | `src/login/garmin.ts` | Garmin sign-in: SSO login, 2FA code, token exchange, profile, token refresh |
 | `src/login/mfa.ts` | The half-finished 2FA sign-in: encrypted state in KV and its cookie |
-| `src/analytics.ts` | Usage events for Analytics Engine, platform guess, request context |
+| `src/analytics.ts` | Usage events for Analytics Engine, the calling app's name, request context |
 | `src/crypto.ts` | HMAC helper |
 | `src/mcp/server.ts` | MCP server and its tools |
 | `src/garmin/api.ts` | Garmin data calls with the bearer token |

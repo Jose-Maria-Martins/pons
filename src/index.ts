@@ -1,7 +1,7 @@
 import OAuthProvider, { OAuthError, type TokenExchangeCallbackOptions } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "agents/mcp/server";
 import icon from "../assets/icon.png";
-import { initializeInfo, platformOf, requestContext, track } from "./analytics.js";
+import { clientInfo, requestContext, track } from "./analytics.js";
 import type { GarminAuth, Props } from "./garmin/api.js";
 import { handleAuthorize } from "./login/authorize.js";
 import { fetchTimeZone, refreshGarminAuth } from "./login/garmin.js";
@@ -62,24 +62,29 @@ async function refreshGarmin(garmin: GarminAuth): Promise<GarminAuth> {
 
 const mcpHandler = createMcpHandler(({ requestInfo }) => createServer(requestInfo && new URL(requestInfo.url).origin), { route: "/mcp" });
 
-/** Record the client's name and version when the request is an MCP initialize. Never blocks or breaks the request. */
-async function trackInitialize(request: Request, env: Env, props: Partial<Props> | undefined, platform: ReturnType<typeof platformOf>) {
-  // Analytics only: without a Content-Length (a chunked body) the size is unknown, so skip it.
+/**
+ * The calling app's name, for analytics: from the MCP body, else the X-Anthropic-Client header Claude sends.
+ * Records a connection when the request is initialize or server/discover. Never blocks or breaks the request.
+ */
+async function appOf(request: Request, env: Env, props: Partial<Props> | undefined): Promise<string> {
+  const header = request.headers.get("X-Anthropic-Client") ?? "";
+  // Analytics only: without a Content-Length (a chunked body) the size is unknown, so skip the body.
   const length = Number(request.headers.get("Content-Length"));
-  if (request.method !== "POST" || !(length > 0 && length <= 100_000)) return;
+  if (request.method !== "POST" || !(length > 0 && length <= 100_000)) return header;
   try {
-    const info = initializeInfo(await request.clone().json());
-    if (info) track(env, { type: "initialize", name: info.name, detail: info.version, platform, userId: props?.userId });
+    const info = clientInfo(await request.clone().json());
+    if (info?.connecting) track(env, { type: "initialize", name: info.name, detail: info.version, userId: props?.userId });
+    return info && info.name !== "unknown" ? info.name : header;
   } catch {
     // Not JSON: the MCP handler will answer it.
+    return header;
   }
 }
 
 const apiHandler = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
-    const platform = platformOf(request.headers.get("User-Agent"));
-    await trackInitialize(request, env, ctx.props as Partial<Props> | undefined, platform);
-    return requestContext.run({ env, platform }, () => mcpHandler(request, env, ctx));
+    const app = await appOf(request, env, ctx.props as Partial<Props> | undefined);
+    return requestContext.run({ env, app }, () => mcpHandler(request, env, ctx));
   },
 };
 

@@ -100,7 +100,7 @@ async function call(name: string, body: () => Promise<unknown>): Promise<CallToo
   } else {
     result = await runTool(body, (s) => (status = s));
   }
-  track(context.env, { type: "tool", name, detail: status, ms: Date.now() - started, platform: context.platform, userId });
+  track(context.env, { type: "tool", name, detail: status, ms: Date.now() - started, app: context.app, userId });
   return result;
 }
 
@@ -190,7 +190,7 @@ async function submitFeedback(input: Feedback): Promise<unknown> {
     actual,
     message,
     user: userId ?? null,
-    platform: context.platform,
+    app: context.app,
   });
   try {
     await context.env.OAUTH_KV.put(`feedback:${received_at}:${submission_id}`, report, { expirationTtl: FEEDBACK_TTL });
