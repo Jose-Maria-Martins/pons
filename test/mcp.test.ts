@@ -132,6 +132,30 @@ describe("/mcp", () => {
     expect(info.description).toMatch(/Read-only/);
   });
 
+  it("lets MCP 2026-07-28 clients cache server/discover and tools/list for an hour, privately", async () => {
+    const { accessToken } = await connect();
+    const _meta = {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },
+      "io.modelcontextprotocol/clientCapabilities": {},
+    };
+    for (const method of ["server/discover", "tools/list"]) {
+      const res = await send("/mcp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json, text/event-stream",
+          Authorization: `Bearer ${accessToken}`,
+          "MCP-Protocol-Version": "2026-07-28",
+          "Mcp-Method": method,
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: { _meta } }),
+      });
+      expect(res.status, method).toBe(200);
+      expect((await message(res)).result, method).toMatchObject({ ttlMs: 3_600_000, cacheScope: "private" });
+    }
+  });
+
   it("asks for a retry, then a reconnect of Pons, when Garmin rejects the login", async () => {
     const { accessToken } = await connect();
     mockFetch(() => json({}, 401));

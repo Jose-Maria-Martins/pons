@@ -227,6 +227,12 @@ const dateShape = {
   date: z.string().optional().describe("YYYY-MM-DD, 'today' or 'yesterday'. Defaults to today."),
 };
 
+/**
+ * How long MCP 2026-07-28 clients may reuse server/discover and tools/list: they only change on a deploy.
+ * Private, because they come from behind the user's sign-in. Without a hint the SDK says 0 ms, so clients fetch them every time.
+ */
+const LIST_CACHE = { ttlMs: 3_600_000, cacheScope: "private" } as const;
+
 /** `origin` is the Worker's own origin, so the icon and website URLs are absolute. Without it the server has neither. */
 export function createServer(origin?: string): McpServer {
   const server = new McpServer(
@@ -237,7 +243,7 @@ export function createServer(origin?: string): McpServer {
       description: "Read-only access to your Garmin Connect data: sleep, HRV, stress, Body Battery, activities and training.",
       ...(origin ? { websiteUrl: origin, icons: [{ src: `${origin}/icon.png`, mimeType: "image/png", sizes: ["512x512"] }] } : {}),
     },
-    { instructions: INSTRUCTIONS },
+    { instructions: INSTRUCTIONS, cacheHints: { "server/discover": LIST_CACHE, "tools/list": LIST_CACHE } },
   );
 
   server.registerTool(
