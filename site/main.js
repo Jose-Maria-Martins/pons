@@ -145,7 +145,9 @@ showExample("sleep");
 
   function frame(t) {
     if (!next) { for (let k = 2; k >= 0; k--) spawn(t - k * EVERY - 600); next = t + EVERY - 600; }
-    if (t >= next) { spawn(t); next += EVERY; }
+    // Count from the last reading, not a fixed schedule: after the tab was hidden,
+    // a schedule would launch every missed reading at once, stacked on top of each other.
+    if (t >= next) { spawn(t); next = t + EVERY; }
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(solid, 0, 0, W, H);
 
