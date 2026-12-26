@@ -181,7 +181,7 @@ export class GarminApi {
     const row = dayRow(summary);
 
     return {
-      day: has(row) ? row : (summary ?? null),
+      day: has(row) ? row : (slim(summary) ?? null),
       last_night_sleep: has(sleepDto)
         ? {
             hours: sleepDto.sleepTimeSeconds ? Math.round(((sleepDto.sleepTimeSeconds as number) / 3600) * 100) / 100 : null,
@@ -192,7 +192,7 @@ export class GarminApi {
             rem_min: mins("remSleepSeconds"),
             awake_min: mins("awakeSleepSeconds"),
           }
-        : sleepData,
+        : slim(sleepData),
       hrv: has(hrvSum)
         ? {
             ...pick(hrvSum, {
@@ -203,7 +203,7 @@ export class GarminApi {
             }),
             baseline: slim(hrvSum.baseline) ?? null,
           }
-        : hrvData,
+        : slim(hrvData),
       training_readiness:
         ready && typeof ready === "object" && !Array.isArray(ready) && !("unavailable" in ready)
           ? pick(ready, {
@@ -212,7 +212,7 @@ export class GarminApi {
               feedback: ["feedbackShort", "feedbackLong"],
               recovery_time_min: ["recoveryTime"],
             })
-          : (ready ?? null),
+          : (slim(ready) ?? null),
     };
   }
 

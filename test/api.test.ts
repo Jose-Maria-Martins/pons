@@ -67,6 +67,21 @@ describe("daily_overview", () => {
     expect(out.last_night_sleep).toEqual({ unavailable: "Garmin answered 404." });
     expect(out.training_readiness).toEqual({ unavailable: "Garmin answered 404." });
   });
+
+  it("keeps account IDs out of a day without data", async () => {
+    mockFetch(
+      on(`${API}/usersummary-service`, () => json({ userProfileId: 123, privacyProtected: false })),
+      on(`${API}/wellness-service`, () => json({ userId: 123, remSleepData: false })),
+      on(`${API}/hrv-service`, () => json({ userProfilePk: 123, hrvReadings: [] })),
+      on(`${API}/metrics-service`, () => json([])),
+    );
+    expect(await new GarminApi(props).dailyOverview("2030-03-14")).toEqual({
+      day: { privacyProtected: false },
+      last_night_sleep: { remSleepData: false },
+      hrv: {},
+      training_readiness: [],
+    });
+  });
 });
 
 describe("sleep_history", () => {

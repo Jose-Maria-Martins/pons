@@ -38,6 +38,35 @@ describe("slim", () => {
     expect(out).toEqual({ keep: 1, nested: { ok: true } });
   });
 
+  it.each([
+    "userId",
+    "userProfilePK",
+    "userProfilePk",
+    "userProfileId",
+    "ownerId",
+    "ownerFullName",
+    "deviceId",
+    "unitId",
+    "uuid",
+    "activityUUID",
+    "imageUrl",
+    "imageURL",
+    "profileImageUrl",
+  ])("drops %s, however Garmin spells it", (key) => {
+    expect(slim({ keep: 1, [key]: "made-up", list: [{ [key]: 123, ok: true }] })).toEqual({ keep: 1, list: [{ ok: true }] });
+  });
+
+  it("labels each watch in Garmin's per-watch maps instead of showing its ID", () => {
+    const out = slim({
+      latestTrainingStatusData: { "1000000001": { deviceId: 1000000001, trainingStatus: 7 }, "1000000002": { trainingStatus: 4 } },
+      metricsTrainingLoadBalanceDTOMap: { "1000000001": { monthlyLoadAnaerobic: 146 } },
+    });
+    expect(out).toEqual({
+      latestTrainingStatusData: { device_1: { trainingStatus: 7 }, device_2: { trainingStatus: 4 } },
+      metricsTrainingLoadBalanceDTOMap: { device_1: { monthlyLoadAnaerobic: 146 } },
+    });
+  });
+
   it("replaces long number series with a note", () => {
     const out = slim({ hr: Array.from({ length: 50 }, (_, i) => i) }) as { hr: string };
     expect(out.hr).toBe("<time series with 50 points omitted>");

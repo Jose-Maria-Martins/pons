@@ -9,8 +9,13 @@ type Json = Record<string, unknown>;
 const isRecord = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 
 // Identifiers and image links add noise and nothing useful for analysis.
-const DROP_KEY =
-  /(ProfilePK|ProfileId|userProfile|ownerId|ownerDisplayName|ownerFullName|ImageUrl|imageUrl|uuid|UUID|deviceId|unitId)$/;
+// Garmin's capitals vary (userProfilePK and userProfilePk, imageUrl and imageURL), so case is ignored.
+const DROP_KEY = /(profilePk|profileId|userProfile|userId|ownerId|ownerDisplayName|ownerFullName|imageUrl|uuid|deviceId|unitId)$/i;
+
+// Maps with one entry per watch, where the key itself is the watch's ID.
+const DEVICE_MAP = /^(latestTrainingStatusData|metricsTrainingLoadBalanceDTOMap)$/;
+
+const withoutDeviceIds = (map: Json): Json => Object.fromEntries(Object.values(map).map((v, i) => [`device_${i + 1}`, v]));
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -20,7 +25,7 @@ export function slim(obj: unknown, maxItems = 60): unknown {
     const out: Json = {};
     for (const [k, raw] of Object.entries(obj)) {
       if (DROP_KEY.test(k)) continue;
-      const v = slim(raw, maxItems);
+      const v = slim(DEVICE_MAP.test(k) && isRecord(raw) ? withoutDeviceIds(raw) : raw, maxItems);
       if (v === null || v === undefined || v === "") continue;
       if (Array.isArray(v) && v.length === 0) continue;
       if (isRecord(v) && Object.keys(v).length === 0) continue;
