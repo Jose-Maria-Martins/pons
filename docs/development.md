@@ -84,15 +84,16 @@ CI only runs typecheck, lint and tests. Deploys happen with `npm run deploy`, or
    ```bash
    npx wrangler kv namespace create OAUTH_KV
    ```
-3. **Create a Turnstile widget** in the Cloudflare dashboard (Turnstile, Add widget, add your Worker's hostname). Put the **site key** in `wrangler.jsonc` under `vars.TURNSTILE_SITE_KEY` (it is public). Optionally set `vars.SOURCE_URL` to the public URL of your copy of the code; the `/privacy` page then links to it and to its issues.
-4. **Set the secrets:**
+3. **Set your address:** in `wrangler.jsonc`, put your own domain in `routes`, or delete that line to use only your `workers.dev` address.
+4. **Create a Turnstile widget** in the Cloudflare dashboard (Turnstile, Add widget, add your Worker's hostname). Put the **site key** in `wrangler.jsonc` under `vars.TURNSTILE_SITE_KEY` (it is public). Optionally set `vars.SOURCE_URL` to the public URL of your copy of the code; the `/privacy` page then links to it and to its issues.
+5. **Set the secrets:**
    ```bash
    npx wrangler secret put TURNSTILE_SECRET   # the widget's secret key
    npx wrangler secret put HASH_KEY           # a long random string, e.g. from: openssl rand -hex 32
    ```
    Keep `HASH_KEY` stable: changing it makes every user look like a new user and invalidates the rate-limit keys.
-5. **Deploy:** `npm run deploy`.
-6. **Sign in once yourself:** in claude.ai go to Settings, Connectors, Add custom connector, and enter `https://<your-worker>/mcp`. Sign in to Garmin on the page that opens.
+6. **Deploy:** `npm run deploy`.
+7. **Sign in once yourself:** in claude.ai go to Settings, Connectors, Add custom connector, and enter `https://<your-worker>/mcp`. Sign in to Garmin on the page that opens.
 
 ### Usage statistics
 

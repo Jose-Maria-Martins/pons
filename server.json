@@ -8,10 +8,10 @@
     "url": "https://github.com/Jose-Maria-Martins/pons",
     "source": "github"
   },
-  "websiteUrl": "https://pons.jose-maria-martins.workers.dev/",
+  "websiteUrl": "https://pons.josemariamartins.com/",
   "icons": [
     {
-      "src": "https://pons.jose-maria-martins.workers.dev/icon.png",
+      "src": "https://pons.josemariamartins.com/icon.png",
       "mimeType": "image/png",
       "sizes": ["512x512"]
     }
@@ -19,7 +19,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://pons.jose-maria-martins.workers.dev/mcp"
+      "url": "https://pons.josemariamartins.com/mcp"
     }
   ]
 }

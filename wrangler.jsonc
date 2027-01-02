@@ -3,8 +3,11 @@
   "name": "pons",
   "main": "src/index.ts",
   "compatibility_date": "2026-06-01",
-  // Keep pons.jose-maria-martins.workers.dev working next to the custom domain.
+  "routes": [{ "pattern": "pons.josemariamartins.com", "custom_domain": true }],
+  // Keep pons.jose-maria-martins.workers.dev working next to the custom domain: apps connected there stay connected.
   "workers_dev": true,
+  // Without this, wrangler dev presents itself as the custom domain and sign-in breaks locally.
+  "dev": { "host": "localhost:8787" },
   // The landing page. A request that matches a file in site/ gets that file; every other path runs the Worker.
   "assets": { "directory": "./site/" },
   // nodejs_compat: the agents package needs node:async_hooks.
