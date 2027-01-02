@@ -36,7 +36,7 @@ Works with any Garmin that syncs to Garmin Connect.
 Pons is a Garmin MCP server: it connects Garmin Connect to AI apps through [MCP](https://modelcontextprotocol.io), the open standard for plugging your data into an AI. You add it once with this address:
 
 ```
-https://pons.jose-maria-martins.workers.dev/mcp
+https://pons.josemariamartins.com/mcp
 ```
 
 <details open>
@@ -44,7 +44,7 @@ https://pons.jose-maria-martins.workers.dev/mcp
 
 Every plan works; the Free plan allows one custom connector. Add it once on the web or desktop app and it also works in the phone app.
 
-1. Open [this link](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Pons&connectorUrl=https%3A%2F%2Fpons.jose-maria-martins.workers.dev%2Fmcp) in your browser. It opens Claude's "Add custom connector" window with Pons filled in. (Or go to **Customize**, **Connectors**, choose **Add custom connector** and paste the address.)
+1. Open [this link](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Pons&connectorUrl=https%3A%2F%2Fpons.josemariamartins.com%2Fmcp) in your browser. It opens Claude's "Add custom connector" window with Pons filled in. (Or go to **Customize**, **Connectors**, choose **Add custom connector** and paste the address.)
 2. Leave the advanced settings as they are and click **Add**, then **Connect**.
 3. Sign in with your Garmin email and password on the Pons page. If Garmin sends you a code, enter it there.
 4. Back in Claude, ask a question.
@@ -90,7 +90,7 @@ Google allows custom apps for personal Google accounts, 18 or older, in the US, 
 Any app that supports remote MCP servers with OAuth can use the same address. For example, in Claude Code:
 
 ```bash
-claude mcp add --transport http pons https://pons.jose-maria-martins.workers.dev/mcp
+claude mcp add --transport http pons https://pons.josemariamartins.com/mcp
 ```
 
 </details>

@@ -2,8 +2,8 @@
 
 > Pons is a free, read-only Garmin MCP server. It connects Garmin Connect to Claude, ChatGPT and other AI apps through MCP, so people can ask about their training, sleep and recovery in their own words.
 
-- MCP server URL (streamable HTTP, OAuth): https://pons.jose-maria-martins.workers.dev/mcp
-- Add to Claude in one click: https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Pons&connectorUrl=https%3A%2F%2Fpons.jose-maria-martins.workers.dev%2Fmcp
+- MCP server URL (streamable HTTP, OAuth): https://pons.josemariamartins.com/mcp
+- Add to Claude in one click: https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Pons&connectorUrl=https%3A%2F%2Fpons.josemariamartins.com%2Fmcp
 - Works with any Garmin that syncs to Garmin Connect.
 - Read-only: Pons can read Garmin data and cannot change anything in the Garmin account.
 - The Garmin password goes to Garmin once and is never stored or logged.
